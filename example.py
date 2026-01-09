@@ -155,8 +155,8 @@ def get_day_price(ticker="GOOGL"):
     """
     stock = yf.Ticker(ticker)
 
-    # 최근 6개월 주봉 데이터 다운로드
-    df = stock.history(period="6mo", interval="1wk")
+    # 최근 6개월 주봉 데이터 다운로드(일봉: 1d, 주봉: 1wk)
+    df = stock.history(period="6mo", interval="1d")
 
     # 종가 값만 반환 (날짜 인덱스 제외)
     return df['Close'].values
