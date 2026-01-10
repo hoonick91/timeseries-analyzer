@@ -154,9 +154,14 @@ def calculate_mae(df: pd.DataFrame) -> float:
     return mae_MA_undiff
 
 
-def main():
+def prepare_and_forecast_data(
+    csv_file_path: str = "data/widget_sales.csv",
+    train_ratio: float = 0.9,
+    window: int = 2,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """데이터를 읽고 차분 후 train/test 분할하여 예측 수행"""
 
-    df = pd.read_csv("data/widget_sales.csv")
+    df = pd.read_csv(csv_file_path)
     widget_sales_diff = np.diff(df["widget_sales"], n=1)
 
     ADF_result = adfuller(widget_sales_diff)
@@ -167,17 +172,17 @@ def main():
 
     # 데이터를 train(90%)과 test(10%)로 분할
     train = df_diff[
-        : int(0.9 * len(df_diff))
+        : int(train_ratio * len(df_diff))
     ]  # 전체 데이터의 처음부터 90%까지 → 훈련 데이터
     test = df_diff[
-        int(0.9 * len(df_diff)) :
+        int(train_ratio * len(df_diff)) :
     ]  # 전체 데이터의 90% 이후부터 끝까지 → 테스트 데이터
 
     pred_df = test.copy()
 
     TRAIN_LEN = len(train)
     HORIZON = len(test)
-    WINDOW = 2
+    WINDOW = window
 
     pred_mean = rolling_forecast(df_diff, TRAIN_LEN, HORIZON, WINDOW, "mean")
     pred_last_value = rolling_forecast(df_diff, TRAIN_LEN, HORIZON, WINDOW, "last")
@@ -189,16 +194,23 @@ def main():
 
     print(pred_df.head())
 
-    # [method] rolling_forecast로 actual, mean, last, ma에 대해 차트 만들기
+    return df, df_diff, pred_df
+
+
+def main():
+
+    df, df_diff, pred_df = prepare_and_forecast_data()
+
+    # rolling_forecast로 actual, mean, last, ma에 대해 차트 만들기
     plot_rolling_forecast_chart(df_diff, pred_df)
 
-    # [method] MSE 계산해서 차트 만들기
+    # MSE 계산해서 차트 만들기
     mse_mean, mse_last, mse_MA = calculate_and_plot_mse(pred_df)
 
-    # [method] 차분된 예측값을 원래 스케일로 되돌리기
+    # 차분된 예측값을 원래 스케일로 되돌리기
     df = inverse_diff_and_plot(df, pred_df)
 
-    # [method] 표준절대오차를 측정하기
+    # 표준절대오차를 측정하기
     mae_MA_undiff = calculate_mae(df)
 
 
