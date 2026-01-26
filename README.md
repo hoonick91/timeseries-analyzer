@@ -5,7 +5,9 @@
 	1. [x] 정상성 , ADF value 체크해서 종목 및 데이터 반환
 3. MaTimeSeriesAnalyzer
 	- [x] MaAnalyzer, TimeSeriseAnalyzer에 붙이기
-	- [ ] MaAnalyzer를 이해하고, TimeSeriseAnalyzer에 있는 MA로직 정리하기
+	- [x] MaAnalyzer를 이해하고, TimeSeriseAnalyzer에 있는 MA로직 정리하기
+4. AR 익히기
+	- [ ] 책 읽기
 
 기타 
  - [ ] range, period TimeSeriseAnalyzer에 만들기
